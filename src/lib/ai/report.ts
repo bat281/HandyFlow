@@ -58,14 +58,16 @@ function userMessage(transcript: string, context: Context) {
 
 /**
  * Turns a transcript into a structured report.
- * Provider: AI_REPORT_PROVIDER ("mistral" | "anthropic"), else Claude when ANTHROPIC_API_KEY is set,
- * else Mistral (works on Mistral's free plan with the same key as transcription).
+ * Provider: AI_REPORT_PROVIDER ("anthropic" | "groq" | "mistral"), else the first key set:
+ * ANTHROPIC_API_KEY (Claude, paid), GROQ_API_KEY (free plan), MISTRAL_API_KEY.
  */
 export async function generateReport(transcript: string, context: Context): Promise<Result> {
   const wanted = process.env.AI_REPORT_PROVIDER?.toLowerCase();
-  if (wanted === "anthropic" || (!wanted && process.env.ANTHROPIC_API_KEY)) return withClaude(transcript, context);
-  if (wanted === "mistral" || (!wanted && process.env.MISTRAL_API_KEY)) return withMistral(transcript, context);
-  throw new AiConfigError("IA non configurée : ajoutez MISTRAL_API_KEY (ou ANTHROPIC_API_KEY) dans les variables d'environnement.");
+  const pick = (name: string, env: string) => wanted === name || (!wanted && !!process.env[env]);
+  if (pick("anthropic", "ANTHROPIC_API_KEY")) return withClaude(transcript, context);
+  if (pick("groq", "GROQ_API_KEY")) return withOpenAICompatible(transcript, context, CHAT_PROVIDERS.groq);
+  if (pick("mistral", "MISTRAL_API_KEY")) return withOpenAICompatible(transcript, context, CHAT_PROVIDERS.mistral);
+  throw new AiConfigError("IA non configurée : ajoutez GROQ_API_KEY (ou ANTHROPIC_API_KEY) dans les variables d'environnement.");
 }
 
 async function withClaude(transcript: string, context: Context): Promise<Result> {
@@ -91,34 +93,51 @@ async function withClaude(transcript: string, context: Context): Promise<Result>
   };
 }
 
-// Tried in order: on Mistral's free plan some models have no quota (429/403), so we move on to the next.
-const MISTRAL_MODELS = (process.env.AI_REPORT_MODEL || "mistral-small-latest,ministral-14b-latest,ministral-8b-latest")
-  .split(",")
-  .map((m) => m.trim())
-  .filter(Boolean);
+// OpenAI-compatible chat providers. Models are tried in order: on free plans some have no quota (429/403)
+// or get retired, so we move on to the next one. AI_REPORT_MODEL overrides the list (comma-separated).
+type ChatProvider = { name: string; url: string; env: string; models: string[]; schemaMode: "json_schema" | "json_object" };
+const CHAT_PROVIDERS: Record<"groq" | "mistral", ChatProvider> = {
+  groq: {
+    name: "groq",
+    url: "https://api.groq.com/openai/v1/chat/completions",
+    env: "GROQ_API_KEY",
+    models: ["openai/gpt-oss-120b", "openai/gpt-oss-20b", "qwen/qwen3.8-27b"],
+    schemaMode: "json_object",
+  },
+  mistral: {
+    name: "mistral",
+    url: "https://api.mistral.ai/v1/chat/completions",
+    env: "MISTRAL_API_KEY",
+    models: ["mistral-small-latest", "ministral-14b-latest", "ministral-8b-latest"],
+    schemaMode: "json_schema",
+  },
+};
 
 const { $schema: _ignored, ...reportJsonSchema } = z.toJSONSchema(aiReportSchema, { target: "draft-7" });
 void _ignored;
 
-async function withMistral(transcript: string, context: Context): Promise<Result> {
-  const key = process.env.MISTRAL_API_KEY;
-  if (!key) throw new AiConfigError("IA non configurée : MISTRAL_API_KEY manquante.");
+async function withOpenAICompatible(transcript: string, context: Context, p: ChatProvider): Promise<Result> {
+  const key = process.env[p.env];
+  if (!key) throw new AiConfigError(`IA non configurée : ${p.env} manquante.`);
+  const models = process.env.AI_REPORT_MODEL ? process.env.AI_REPORT_MODEL.split(",").map((m) => m.trim()).filter(Boolean) : p.models;
+  const system = `${SYSTEM}\n\nRéponds uniquement avec un objet JSON conforme à ce schéma JSON :\n${JSON.stringify(reportJsonSchema)}`;
+  const response_format =
+    p.schemaMode === "json_schema"
+      ? { type: "json_schema", json_schema: { name: "rapport_intervention", schema: reportJsonSchema, strict: true } }
+      : { type: "json_object" };
 
   let lastStatus = 0;
-  for (const model of MISTRAL_MODELS) {
-    const res = await fetch("https://api.mistral.ai/v1/chat/completions", {
+  for (const model of models) {
+    const res = await fetch(p.url, {
       method: "POST",
       headers: { Authorization: `Bearer ${key}`, "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
         temperature: 0.2,
         max_tokens: 4000,
-        response_format: {
-          type: "json_schema",
-          json_schema: { name: "rapport_intervention", schema: reportJsonSchema, strict: true },
-        },
+        response_format,
         messages: [
-          { role: "system", content: `${SYSTEM}\n\nRéponds uniquement avec un objet JSON conforme au schéma fourni.` },
+          { role: "system", content: system },
           { role: "user", content: userMessage(transcript, context) },
         ],
       }),
@@ -126,8 +145,8 @@ async function withMistral(transcript: string, context: Context): Promise<Result
     });
     if (!res.ok) {
       lastStatus = res.status;
-      console.error(`[report] mistral ${model} ${res.status}`, (await res.text().catch(() => "")).slice(0, 300));
-      // No quota / model not allowed / unknown model on this plan: try the next one.
+      console.error(`[report] ${p.name} ${model} ${res.status}`, (await res.text().catch(() => "")).slice(0, 300));
+      // No quota / model not allowed or retired on this plan: try the next one.
       if ([400, 403, 404, 429].includes(res.status)) continue;
       break;
     }
@@ -141,25 +160,27 @@ async function withMistral(transcript: string, context: Context): Promise<Result
     if (choice?.finish_reason === "length") throw new UserFacingError("La réponse de l'IA est incomplète. Réessayez.");
     let json: unknown;
     try {
-      json = JSON.parse(text);
+      json = JSON.parse(text.replace(/^```(?:json)?\s*|\s*```$/g, ""));
     } catch {
-      console.error("[report] mistral returned invalid JSON", text.slice(0, 300));
+      console.error(`[report] ${p.name} ${model} returned invalid JSON`, text.slice(0, 300));
       continue;
     }
     const parsed = aiReportSchema.safeParse(json);
     if (!parsed.success) {
-      console.error("[report] mistral JSON did not match schema", parsed.error.issues.slice(0, 3));
+      console.error(`[report] ${p.name} ${model} JSON did not match schema`, parsed.error.issues.slice(0, 3));
       continue;
     }
     return {
       report: parsed.data,
       usage: { input: data.usage?.prompt_tokens ?? null, output: data.usage?.completion_tokens ?? null },
-      provider: `mistral:${model}`,
+      provider: `${p.name}:${model}`,
     };
   }
   throw new UserFacingError(
     lastStatus === 429
       ? "Le service d'IA est momentanément saturé (limite du plan gratuit). Réessayez dans une minute."
-      : "Le rapport n'a pas pu être généré. Réessayez.",
+      : lastStatus === 401 || lastStatus === 402
+        ? "Le service d'IA refuse la clé API (compte non activé ou payant)."
+        : "Le rapport n'a pas pu être généré. Réessayez.",
   );
 }
