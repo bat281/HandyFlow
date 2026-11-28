@@ -14,6 +14,9 @@ export type Company = {
   logo_path: string | null;
   default_hourly_rate: number | null;
   default_payment_terms_days: number;
+  vat_registered: boolean;
+  default_vat_rate: number;
+  quote_validity_days: number;
   document_accent_color: string;
   document_footer: string | null;
 };
@@ -61,6 +64,45 @@ export type Intervention = {
 };
 
 export type InterventionPhoto = { id: string; intervention_id: string; storage_path: string; caption: string | null; position: number };
+
+export type ItemKind = "service" | "material" | "labour";
+
+export type DocumentItem = {
+  id?: string;
+  position: number;
+  kind: ItemKind;
+  description: string;
+  quantity: number;
+  unit: string | null;
+  unit_price: number;
+  tax_rate: number;
+  line_total: number;
+};
+
+export type QuoteStatus = "draft" | "sent" | "approved" | "rejected" | "expired";
+export type InvoiceStatus = "draft" | "sent" | "paid" | "overdue" | "cancelled";
+export type DocumentKind = "quote" | "invoice";
+
+type DocumentBase = {
+  id: string;
+  company_id: string;
+  customer_id: string;
+  intervention_id: string | null;
+  number: string | null;
+  title: string | null;
+  issue_date: string;
+  currency: string;
+  subtotal: number;
+  tax_total: number;
+  total: number;
+  notes: string | null;
+  sent_at: string | null;
+  created_at: string;
+  updated_at: string;
+};
+
+export type Quote = DocumentBase & { status: QuoteStatus; valid_until: string | null };
+export type Invoice = DocumentBase & { status: InvoiceStatus; due_date: string | null; paid_at: string | null; quote_id: string | null };
 
 export type ActionState = {
   ok?: boolean;

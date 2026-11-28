@@ -24,7 +24,7 @@ const s = StyleSheet.create({
   page: { paddingTop: 36, paddingBottom: 64, paddingHorizontal: 40, fontSize: 9.5, fontFamily: "Helvetica", color: "#1e293b" },
   // lineHeight is set per paragraph: on <Page> it breaks the page-number render prop.
   body: {},
-  para: { lineHeight: 1.45 },
+  para: { fontSize: 9.5, lineHeight: 1.45 }, // lineHeight is computed from the element's own fontSize
   header: { flexDirection: "row", justifyContent: "space-between", alignItems: "flex-start", marginBottom: 24 },
   logo: { maxWidth: 150, maxHeight: 60, objectFit: "contain" },
   companyName: { fontSize: 14, fontFamily: "Helvetica-Bold", color: NAVY },

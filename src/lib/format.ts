@@ -54,3 +54,22 @@ export function formatAddress(a: { address_line?: string | null; postal_code?: s
 export function todayISO(): string {
   return new Intl.DateTimeFormat("en-CA", { timeZone: "Europe/Zurich" }).format(new Date());
 }
+
+/** YYYY-MM-DD + n days, as YYYY-MM-DD. */
+export function addDaysISO(iso: string, days: number): string {
+  const [y, m, d] = iso.split("-").map(Number);
+  const date = new Date(Date.UTC(y, m - 1, d + days));
+  return date.toISOString().slice(0, 10);
+}
+
+/** Plain number with Swiss grouping, no currency (1'234.50). */
+export function formatNumber(n: number | null | undefined, decimals = 2): string {
+  if (n == null || Number.isNaN(n)) return "—";
+  return new Intl.NumberFormat("de-CH", { minimumFractionDigits: decimals, maximumFractionDigits: decimals }).format(n);
+}
+
+/** Quantity: up to 3 decimals, no trailing zeros. */
+export function formatQuantity(n: number | null | undefined): string {
+  if (n == null || Number.isNaN(n)) return "—";
+  return new Intl.NumberFormat("de-CH", { maximumFractionDigits: 3 }).format(n);
+}

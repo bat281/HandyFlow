@@ -47,8 +47,8 @@ export default async function DashboardPage() {
   const stats = [
     { label: "Interventions ce mois", value: month.count ?? 0, icon: ClipboardList, href: "/interventions" },
     { label: "Rapports à compléter", value: pending.count ?? 0, icon: FileClock, href: "/interventions?statut=draft" },
-    { label: "Devis en attente", value: quotes.count ?? 0, icon: FileText, soon: true },
-    { label: "Factures impayées", value: invoices.count ?? 0, icon: Receipt, soon: true },
+    { label: "Devis en attente", value: quotes.count ?? 0, icon: FileText, href: "/devis?statut=sent" },
+    { label: "Factures impayées", value: invoices.count ?? 0, icon: Receipt, href: "/factures?statut=unpaid" },
   ];
 
   return (
@@ -65,7 +65,7 @@ export default async function DashboardPage() {
       </div>
 
       <div className="grid grid-cols-2 gap-3 lg:grid-cols-4 lg:gap-4">
-        {stats.map(({ label, value, icon: Icon, href, soon }) => {
+        {stats.map(({ label, value, icon: Icon, href }) => {
           const body = (
             <Card className="h-full transition-colors hover:border-brand/40">
               <CardContent className="flex flex-col gap-3 p-4 sm:p-5">
@@ -75,12 +75,11 @@ export default async function DashboardPage() {
                 </div>
                 <div className="flex items-baseline gap-2">
                   <span className="text-3xl font-semibold tabular-nums">{value}</span>
-                  {soon && <span className="text-xs text-muted-foreground">bientôt</span>}
                 </div>
               </CardContent>
             </Card>
           );
-          return href ? <Link key={label} href={href}>{body}</Link> : <div key={label} title="Devis et factures arrivent dans une prochaine version">{body}</div>;
+          return <Link key={label} href={href}>{body}</Link>;
         })}
       </div>
 
@@ -115,6 +114,8 @@ export default async function DashboardPage() {
           <CardContent className="grid gap-2">
             <Button asChild variant="outline" className="justify-start"><Link href="/interventions/nouvelle"><Plus /> Nouvelle intervention</Link></Button>
             <Button asChild variant="outline" className="justify-start"><Link href="/clients/nouveau"><UserPlus /> Nouveau client</Link></Button>
+            <Button asChild variant="outline" className="justify-start"><Link href="/devis/nouveau"><FileText /> Nouveau devis</Link></Button>
+            <Button asChild variant="outline" className="justify-start"><Link href="/factures/nouvelle"><Receipt /> Nouvelle facture</Link></Button>
             <Button asChild variant="outline" className="justify-start"><Link href="/interventions?statut=draft"><FileClock /> Rapports à compléter</Link></Button>
             <Button asChild variant="outline" className="justify-start"><Link href="/parametres"><Settings /> Informations de l&apos;entreprise</Link></Button>
           </CardContent>

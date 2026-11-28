@@ -1,20 +1,33 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, LayoutDashboard, Plus, Settings, Users } from "lucide-react";
+import { ClipboardList, FileText, LayoutDashboard, Plus, Receipt, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
-export const NAV: { href: string; label: string; short?: string; icon: typeof LayoutDashboard }[] = [
+type NavItem = { href: string; label: string; short?: string; icon: typeof LayoutDashboard; also?: string[] };
+
+export const NAV: NavItem[] = [
   { href: "/tableau-de-bord", label: t.nav.dashboard, short: t.nav.home, icon: LayoutDashboard },
   { href: "/interventions", label: t.nav.interventions, icon: ClipboardList },
+  { href: "/devis", label: t.nav.quotes, icon: FileText },
+  { href: "/factures", label: t.nav.invoices, icon: Receipt },
   { href: "/clients", label: t.nav.customers, icon: Users },
   { href: "/parametres", label: t.nav.settings, icon: Settings },
 ];
 
+/** Mobile bar: settings live in the account menu; quotes and invoices share one tab. */
+const BOTTOM: NavItem[] = [
+  NAV[0],
+  NAV[1],
+  NAV[4],
+  { href: "/factures", label: t.nav.documents, icon: Receipt, also: ["/devis"] },
+];
+
 function useActive() {
   const pathname = usePathname();
-  return (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  const match = (href: string) => pathname === href || pathname.startsWith(`${href}/`);
+  return (href: string, also: string[] = []) => match(href) || also.some(match);
 }
 
 export function SidebarNav() {
@@ -42,13 +55,13 @@ export function SidebarNav() {
 /** Mobile bottom bar with a central "new intervention" action. */
 export function BottomNav() {
   const isActive = useActive();
-  const [a, b, c, d] = NAV;
-  const item = ({ href, label, short, icon: Icon }: (typeof NAV)[number] & { short?: string }) => (
+  const [a, b, c, d] = BOTTOM;
+  const item = ({ href, label, short, icon: Icon, also }: NavItem) => (
     <Link
       key={href}
       href={href}
-      aria-current={isActive(href) ? "page" : undefined}
-      className={cn("flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground", isActive(href) && "text-primary")}
+      aria-current={isActive(href, also) ? "page" : undefined}
+      className={cn("flex min-w-0 flex-1 flex-col items-center gap-1 py-2 text-[11px] font-medium text-muted-foreground", isActive(href, also) && "text-primary")}
     >
       <Icon className="size-5" />
       <span className="max-w-full truncate">{short ?? label}</span>
