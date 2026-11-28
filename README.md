@@ -47,15 +47,15 @@ Flow: browser `MediaRecorder` (WebM on Android/Chrome, MP4 on iPhone) → privat
 → speech-to-text → Claude (structured JSON output) → fields filled client-side. The audio file is deleted
 right after processing; the transcript is kept on the intervention (`voice_transcript`, never printed).
 
-- Speech-to-text: Mistral Voxtral (`voxtral-mini-latest`, EU provider) by default, or OpenAI `gpt-4o-transcribe`
-  if only `OPENAI_API_KEY` is set. Language forced to French.
-- Report drafting: Mistral by default (JSON-schema structured output; tries `mistral-small-latest`, then
-  `ministral-14b-latest`, then `ministral-8b-latest`, since some models have no quota on the free plan), or Claude
-  (`claude-opus-5-5`) when `ANTHROPIC_API_KEY` is set or `AI_REPORT_PROVIDER=anthropic`.
+- Speech-to-text: Groq `whisper-large-v3-turbo` by default (free plan, no card). Mistral Voxtral (EU) or OpenAI
+  `gpt-4o-transcribe` are used instead when their key is set and Groq's isn't (both paid). Language forced to French.
+- Report drafting: Claude (`claude-opus-5-5`) when `ANTHROPIC_API_KEY` is set, else Groq's free open models
+  (`openai/gpt-oss-120b`, then `openai/gpt-oss-20b`, then `qwen/qwen3.8-27b`), else Mistral. Output is JSON validated
+  against the report schema; on quota errors or retired models the next model is tried.
 - Cost guard: `ai_usage` table logs each run; `AI_MONTHLY_LIMIT` (default 200) caps runs per company per month.
   Plan gating (`voice_to_report` feature of the plan) arrives with subscriptions in Phase 4.
-- Env vars: only `MISTRAL_API_KEY` is required. `ANTHROPIC_API_KEY` / `OPENAI_API_KEY` are optional. See `.env.example`.
-- Mistral's free plan may use API inputs for training: turn that off in the Mistral console (privacy settings) since reports contain customer data.
+- Env vars: only `GROQ_API_KEY` is required (free). `ANTHROPIC_API_KEY`, `MISTRAL_API_KEY`, `OPENAI_API_KEY` are optional. See `.env.example`.
+- Note: Mistral's API is no longer free (it answers 402 without billing), and Groq processes data in the US.
 - Database: migration `20261128000000_voice_reports.sql`.
 
 ## Structure
