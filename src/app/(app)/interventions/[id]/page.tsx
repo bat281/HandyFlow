@@ -11,6 +11,10 @@ import { Flash } from "@/components/flash";
 import { InterventionStatusBadge } from "@/components/status-badge";
 import { PhotoManager } from "@/components/interventions/photo-manager";
 import { DeleteInterventionButton, StatusToggle } from "@/components/interventions/intervention-actions";
+import { CreateFromInterventionButtons } from "@/components/documents/document-actions";
+import { DocumentStatusBadge } from "@/components/status-badge";
+import { displayStatus } from "@/lib/documents/config";
+import { formatCHF, todayISO } from "@/lib/format";
 import type { Customer, Intervention, InterventionPhoto } from "@/lib/types";
 
 export const metadata: Metadata = { title: "Intervention" };
@@ -35,6 +39,15 @@ export default async function InterventionPage({ params }: { params: Promise<{ i
   const { data: signed } = photosList.length
     ? await supabase.storage.from("intervention-photos").createSignedUrls(photosList.map((p) => p.storage_path), 3600)
     : { data: [] };
+  const [{ data: quotes }, { data: invoices }] = await Promise.all([
+    supabase.from("quotes").select("id, number, status, total, valid_until").eq("intervention_id", id).order("created_at"),
+    supabase.from("invoices").select("id, number, status, total, due_date").eq("intervention_id", id).order("created_at"),
+  ]);
+  const today = todayISO();
+  const linkedDocs = [
+    ...(quotes ?? []).map((q) => ({ ...q, kind: "quote" as const, href: `/devis/${q.id}`, label: "Devis" })),
+    ...(invoices ?? []).map((f) => ({ ...f, kind: "invoice" as const, href: `/factures/${f.id}`, label: "Facture" })),
+  ];
   const photos = photosList.map((p, i) => ({ id: p.id, caption: p.caption, url: signed?.[i]?.signedUrl ?? null }));
 
   const c = intervention.customers;
@@ -105,6 +118,19 @@ export default async function InterventionPage({ params }: { params: Promise<{ i
               <p className="text-xs text-muted-foreground">
                 {intervention.status === "draft" ? "Le rapport porte la mention « Brouillon » tant qu'il n'est pas terminé." : `Terminé le ${formatDateTime(intervention.completed_at)}.`}
               </p>
+            </CardContent>
+          </Card>
+          <Card>
+            <CardHeader><CardTitle className="text-base">Devis et facture</CardTitle></CardHeader>
+            <CardContent className="grid gap-2">
+              {linkedDocs.map((d) => (
+                <Link key={d.id} href={d.href} className="flex items-center justify-between gap-2 rounded-lg border px-3 py-2 text-sm hover:bg-muted/60">
+                  <span className="min-w-0 truncate">{d.label} {d.number ?? "brouillon"} · <span className="tabular-nums">{formatCHF(Number(d.total))}</span></span>
+                  <DocumentStatusBadge kind={d.kind} status={displayStatus(d.kind, d, today)} />
+                </Link>
+              ))}
+              <CreateFromInterventionButtons interventionId={id} />
+              <p className="text-xs text-muted-foreground">Le temps passé et le matériel sont repris : il ne reste qu&apos;à compléter les prix.</p>
             </CardContent>
           </Card>
           <Card>

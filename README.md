@@ -58,6 +58,23 @@ right after processing; the transcript is kept on the intervention (`voice_trans
 - Note: Mistral's API is no longer free (it answers 402 without billing), and Groq processes data in the US.
 - Database: migration `20261128000000_voice_reports.sql`.
 
+## Phase 3 — Quotes (devis) and invoices (factures)
+
+- Pages: `/devis`, `/factures` (list with filters, new, detail, edit draft). Also reachable from an intervention
+  (**Créer un devis / une facture**: time spent becomes a labour line at the default hourly rate, each material a line)
+  and from a customer page. An issued quote converts to an invoice in one click (**Facturer**).
+- Amounts (`src/lib/documents/totals.ts`): prices excl. VAT, VAT per rate (8.1 / 2.6 / 3.8 % or any rate),
+  total rounded to 5 centimes with an "Arrondi" line. Companies not registered for VAT show no VAT at all.
+- Statuses: quotes draft → sent → accepted/refused (expired is derived from the validity date);
+  invoices draft → sent → paid, or cancelled (overdue is derived from the due date).
+  Numbers (`DEV-2026-0001`, `FAC-2026-0001`) are assigned by the database when a document is issued.
+  Issued invoices are locked by triggers: no edits, no deletion, no return to draft (cancel instead).
+- PDF: `/api/quotes/[id]/pdf`, `/api/invoices/[id]/pdf` (react-pdf). Issued invoices get the Swiss **QR-bill**
+  payment part (library `swissqrbill`, rendered with pdfkit and merged with `pdf-lib`) at the bottom of the last page.
+  Reference: QR reference (QRR) for a QR-IBAN, otherwise an ISO 11649 creditor reference (RF…), derived from the invoice number.
+  Requires the company IBAN and full address (Paramètres > Devis et factures).
+- Database: migration `20261129000000_quotes_invoices.sql` (VAT settings, numbering, locks, `save_document()` RPC). No new env vars.
+
 ## Structure
 
 ```

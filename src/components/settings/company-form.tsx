@@ -40,22 +40,47 @@ export function CompanyForm({ company }: { company: Company }) {
       <FormField id="website" label="Site web" optional error={e.website}>
         <Input id="website" name="website" placeholder="www.exemple.ch" defaultValue={val("website")} />
       </FormField>
+      <div id="documents" className="scroll-mt-20 border-t pt-5">
+        <h3 className="font-semibold">Devis et factures</h3>
+        <p className="text-sm text-muted-foreground">L&apos;adresse complète et l&apos;IBAN sont nécessaires pour imprimer la QR-facture.</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="vat_number" label="N° TVA (IDE)" optional error={e.vat_number} hint="ex. CHE-123.456.789 TVA">
-          <Input id="vat_number" name="vat_number" defaultValue={val("vat_number")} aria-invalid={!!e.vat_number} />
-        </FormField>
-        <FormField id="iban" label="IBAN" optional error={e.iban} hint="Utilisé sur les factures (phase 3)">
+        <FormField id="iban" label="IBAN" optional error={e.iban} hint="IBAN ou QR-IBAN de votre compte, ex. CH93 0076 2011 6238 5295 7">
           <Input id="iban" name="iban" defaultValue={val("iban")} aria-invalid={!!e.iban} />
         </FormField>
-      </div>
-      <div className="grid gap-4 sm:grid-cols-2">
-        <FormField id="default_hourly_rate" label="Tarif horaire par défaut (CHF)" optional error={e.default_hourly_rate}>
+        <FormField id="default_hourly_rate" label="Tarif horaire par défaut (CHF, hors TVA)" optional error={e.default_hourly_rate}>
           <Input id="default_hourly_rate" name="default_hourly_rate" inputMode="decimal" defaultValue={val("default_hourly_rate")} aria-invalid={!!e.default_hourly_rate} />
         </FormField>
-        <FormField id="default_payment_terms_days" label="Délai de paiement (jours)" error={e.default_payment_terms_days}>
-          <Input id="default_payment_terms_days" name="default_payment_terms_days" type="number" min={0} max={365} defaultValue={val("default_payment_terms_days")} aria-invalid={!!e.default_payment_terms_days} />
+      </div>
+      <label className="flex items-start gap-3 rounded-lg border p-3 text-sm">
+        <input
+          type="checkbox"
+          name="vat_registered"
+          defaultChecked={state.values ? state.values.vat_registered === "on" : company.vat_registered}
+          className="mt-0.5 size-4 accent-[var(--brand)]"
+        />
+        <span>
+          <span className="font-medium">Entreprise assujettie à la TVA</span>
+          <span className="block text-muted-foreground">Obligatoire dès CHF 100&apos;000 de chiffre d&apos;affaires annuel. Si non cochée, aucune TVA n&apos;apparaît sur vos devis et factures.</span>
+        </span>
+      </label>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id="vat_number" label="N° TVA (IDE)" optional error={e.vat_number} hint="ex. CHE-123.456.789 TVA, imprimé sur les factures avec TVA">
+          <Input id="vat_number" name="vat_number" defaultValue={val("vat_number")} aria-invalid={!!e.vat_number} />
+        </FormField>
+        <FormField id="default_vat_rate" label="Taux de TVA par défaut (%)" error={e.default_vat_rate} hint="8.1 % taux normal, 2.6 % réduit, 3.8 % hébergement">
+          <Input id="default_vat_rate" name="default_vat_rate" inputMode="decimal" defaultValue={val("default_vat_rate")} aria-invalid={!!e.default_vat_rate} />
         </FormField>
       </div>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <FormField id="default_payment_terms_days" label="Délai de paiement des factures (jours)" error={e.default_payment_terms_days}>
+          <Input id="default_payment_terms_days" name="default_payment_terms_days" type="number" min={0} max={365} defaultValue={val("default_payment_terms_days")} aria-invalid={!!e.default_payment_terms_days} />
+        </FormField>
+        <FormField id="quote_validity_days" label="Validité des devis (jours)" error={e.quote_validity_days}>
+          <Input id="quote_validity_days" name="quote_validity_days" type="number" min={1} max={365} defaultValue={val("quote_validity_days")} aria-invalid={!!e.quote_validity_days} />
+        </FormField>
+      </div>
+      <div className="border-t pt-5"><h3 className="font-semibold">Apparence des documents</h3></div>
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">
         <FormField id="document_accent_color" label="Couleur des documents" error={e.document_accent_color}>
           <Input id="document_accent_color" name="document_accent_color" type="color" className="h-10 p-1" defaultValue={val("document_accent_color")} />

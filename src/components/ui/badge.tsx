@@ -12,6 +12,8 @@ const badgeVariants = cva(
         success: "border-transparent bg-success/15 text-[oklch(0.42_0.1_155)]",
         warning: "border-transparent bg-warning/20 text-[oklch(0.45_0.1_70)]",
         outline: "text-foreground",
+        info: "border-transparent bg-brand/10 text-brand",
+        danger: "border-transparent bg-destructive/10 text-destructive",
       },
     },
     defaultVariants: { variant: "default" },

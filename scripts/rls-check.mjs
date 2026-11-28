@@ -51,5 +51,33 @@ check("anonymous sees no customers", (an.data ?? []).length === 0);
 const plans = await anon.from("plans").select("*");
 check("anonymous can read the public plan catalogue", !plans.error);
 
+// --- Phase 3: quotes and invoices ---
+const draft = { company_id: A.companyId, customer_id: cust.id, title: "Test", issue_date: "2026-11-28", due_date: "2026-12-28", subtotal: 100, tax_total: 8.1, total: 108.1 };
+const line = [{ kind: "service", description: "Forfait", quantity: 1, unit: null, unit_price: 100, tax_rate: 8.1, line_total: 100 }];
+const { data: invId, error: saveErr } = await A.c.rpc("save_document", { p_kind: "invoice", p_id: null, p_doc: draft, p_items: line });
+check("A can save a draft invoice with its lines", !saveErr && !!invId, saveErr?.message);
+const bSave = await B.c.rpc("save_document", { p_kind: "invoice", p_id: invId, p_doc: { ...draft, customer_id: bCust.id }, p_items: line });
+check("B cannot overwrite A's invoice", !!bSave.error);
+const bLines = await B.c.from("invoice_items").select("*").eq("invoice_id", invId);
+check("B cannot read A invoice lines", (bLines.data ?? []).length === 0);
+const forged = await A.c.from("invoices").insert({ company_id: A.companyId, customer_id: cust.id, number: "FAC-FAKE", status: "draft" }).select("number").single();
+check("client cannot choose an invoice number", forged.data?.number === null, forged.data?.number);
+const crossQuote = await A.c.from("invoices").insert({ company_id: A.companyId, customer_id: cust.id, intervention_id: (await B.c.from("interventions").insert({ company_id: B.companyId, customer_id: bCust.id, intervention_date: "2026-11-27", work_type: "B" }).select().single()).data.id });
+check("A cannot link B's intervention to an invoice", !!crossQuote.error, crossQuote.error?.code);
+const issued = await A.c.from("invoices").update({ status: "sent" }).eq("id", invId).select("number").single();
+check("issuing assigns a number", /^FAC-\d{4}-0001$/.test(issued.data?.number ?? ""), issued.data?.number ?? issued.error?.message);
+const editIssued = await A.c.from("invoices").update({ total: 1 }).eq("id", invId);
+check("issued invoice amounts are locked", !!editIssued.error);
+const editLines = await A.c.from("invoice_items").update({ unit_price: 1 }).eq("invoice_id", invId).select();
+check("issued invoice lines are locked", !!editLines.error);
+const delIssued = await A.c.from("invoices").delete().eq("id", invId).select();
+check("issued invoice cannot be deleted", !!delIssued.error);
+const resave = await A.c.rpc("save_document", { p_kind: "invoice", p_id: invId, p_doc: draft, p_items: line });
+check("issued invoice cannot be re-saved", !!resave.error);
+const paid = await A.c.from("invoices").update({ status: "paid", paid_at: new Date().toISOString() }).eq("id", invId).select();
+check("issued invoice can be marked paid", !paid.error && paid.data?.length === 1, paid.error?.message);
+const back = await A.c.from("invoices").update({ status: "draft" }).eq("id", invId);
+check("issued invoice cannot go back to draft", !!back.error);
+
 console.log(failed ? `\n${failed} check(s) failed` : "\nAll RLS checks passed");
 process.exit(failed ? 1 : 0);

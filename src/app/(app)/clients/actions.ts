@@ -45,7 +45,13 @@ export async function deleteCustomer(customerId: string): Promise<ActionState> {
     };
   }
   const { error } = await supabase.from("customers").delete().eq("id", customerId);
-  if (error) return { message: "Impossible de supprimer le client." };
+  if (error) {
+    return {
+      message: error.code === "23503"
+        ? "Ce client a des devis ou des factures. Il ne peut pas être supprimé pour conserver votre comptabilité."
+        : "Impossible de supprimer le client.",
+    };
+  }
   revalidatePath("/clients");
   return { ok: true, redirectTo: "/clients?supprime=1" };
 }
