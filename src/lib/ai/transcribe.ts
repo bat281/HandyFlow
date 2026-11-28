@@ -46,7 +46,7 @@ export async function transcribe(audio: Blob, filename: string): Promise<{ text:
   if (!res.ok) {
     const detail = await res.text().catch(() => "");
     console.error(`[transcribe] ${p.name} ${res.status}`, detail.slice(0, 500));
-    throw new UserFacingError(`${res.status === 402 || res.status === 401 ? "Le service de transcription refuse la clé API (compte non activé ou payant)" : res.status === 429 ? "Limite du service de transcription atteinte, réessayez dans une minute" : "Le service de transcription a refusé l'enregistrement"} (${res.status}).`);
+    throw new UserFacingError(`${res.status === 402 || res.status === 401 ? "Le service de transcription refuse la clé API (compte non activé ou payant)" : res.status === 429 ? "Limite du service de transcription atteinte, réessayez dans une minute" : "Le service de transcription a refusé l'enregistrement"} (${p.name}, ${res.status}).`);
   }
   const data = (await res.json()) as { text?: string; usage?: { prompt_audio_seconds?: number }; duration?: number };
   return {

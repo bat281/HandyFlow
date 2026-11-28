@@ -176,11 +176,11 @@ async function withOpenAICompatible(transcript: string, context: Context, p: Cha
       provider: `${p.name}:${model}`,
     };
   }
-  throw new UserFacingError(
+  const reason =
     lastStatus === 429
       ? "Le service d'IA est momentanément saturé (limite du plan gratuit). Réessayez dans une minute."
       : lastStatus === 401 || lastStatus === 402
         ? "Le service d'IA refuse la clé API (compte non activé ou payant)."
-        : "Le rapport n'a pas pu être généré. Réessayez.",
-  );
+        : "Le rapport n'a pas pu être généré. Réessayez.";
+  throw new UserFacingError(`${reason} (${p.name}${lastStatus ? `, ${lastStatus}` : ""})`);
 }
