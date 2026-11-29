@@ -56,7 +56,7 @@ export default function ConditionsGeneralesPage() {
         <List>
           <li>
             Les abonnements sont mensuels. Les prix en vigueur sont affichés en francs suisses (CHF) sur la page
-            Abonnement de l&apos;application. [Préciser : prix hors TVA / TVA incluse, selon votre assujettissement.]
+            Abonnement de l&apos;application. {COMPANY.legalName} n&apos;étant pas assujetti à la TVA, aucune TVA n&apos;est facturée sur les abonnements.
           </li>
           <li>
             Le paiement s&apos;effectue d&apos;avance, par carte ou autre moyen proposé, via notre prestataire de paiement
@@ -104,6 +104,12 @@ export default function ConditionsGeneralesPage() {
           coordonnées bancaires (IBAN, QR-IBAN) et de la conformité de vos factures à vos obligations fiscales et
           comptables.
         </p>
+        <p>
+          Les QR-factures et les QR-codes d&apos;acompte générés par HandyFlow (payables par e-banking ou TWINT) sont
+          réglés directement par vos clients sur votre compte bancaire. Nous ne recevons, ne détenons et ne
+          transférons aucun de ces paiements, et ne sommes pas partie à la relation entre vous et vos clients. Le
+          suivi des encaissements vous incombe.
+        </p>
       </Section>
 
       <Section title="9. Vos données et celles de vos clients">
@@ -133,9 +139,9 @@ export default function ConditionsGeneralesPage() {
 
       <Section title="10. Fin du contrat et conservation des données">
         <p>
-          Après la fin de l&apos;essai ou de l&apos;abonnement, vos données restent accessibles en lecture pendant [90]
-          jours afin que vous puissiez les exporter, puis sont supprimées, sous réserve des obligations légales de
-          conservation. Vous êtes responsable de conserver vos factures et pièces comptables pendant la durée légale
+          Après la fin de l&apos;essai ou de l&apos;abonnement, vos données sont conservées pendant 90 jours. Pendant ce
+          délai, vous pouvez les retrouver en souscrivant un abonnement, ou nous demander par e-mail une copie de vos
+          documents PDF. Elles sont ensuite supprimées, sous réserve des obligations légales de conservation. Vous êtes responsable de conserver vos factures et pièces comptables pendant la durée légale
           (10 ans, art. 958f CO).
         </p>
       </Section>

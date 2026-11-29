@@ -16,8 +16,12 @@ export default function MentionsLegalesPage() {
           {COMPANY.postalCity}, {COMPANY.country}
         </p>
         <p>
-          Numéro IDE : {COMPANY.uid}
-          <br />
+          {COMPANY.uid && (
+            <>
+              Numéro IDE : {COMPANY.uid}
+              <br />
+            </>
+          )}
           TVA : {COMPANY.vatNumber}
           <br />
           Responsable : {COMPANY.representative}
@@ -31,7 +35,7 @@ export default function MentionsLegalesPage() {
 
       <Section title="Hébergement">
         <p>
-          Application hébergée par Vercel Inc., 440 N Barranca Ave #4133, Covina, CA 91723, États-Unis. Base de données et
+          Application hébergée par Vercel Inc. (États-Unis), avec exécution des traitements à Francfort (Allemagne). Base de données et
           fichiers hébergés par Supabase Inc. dans un centre de données situé à Zurich (Suisse).
         </p>
       </Section>
