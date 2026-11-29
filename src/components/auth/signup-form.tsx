@@ -1,5 +1,6 @@
 "use client";
 import { useActionState } from "react";
+import Link from "next/link";
 import { signup } from "@/app/(auth)/actions";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
@@ -37,6 +38,29 @@ export function SignupForm() {
       <FormField id="password_confirm" label="Confirmer le mot de passe" error={e.password_confirm}>
         <Input id="password_confirm" name="password_confirm" type="password" autoComplete="new-password" required aria-invalid={!!e.password_confirm} />
       </FormField>
+      <div className="grid gap-2">
+        <label htmlFor="accept_terms" className="flex items-start gap-2.5 text-sm leading-snug">
+          <input
+            id="accept_terms"
+            name="accept_terms"
+            type="checkbox"
+            required
+            defaultChecked={val.accept_terms === "on"}
+            aria-invalid={!!e.accept_terms}
+            aria-describedby={e.accept_terms ? "accept_terms-error" : undefined}
+            className="mt-0.5 size-4 shrink-0 accent-[var(--brand)]"
+          />
+          <span>
+            J&apos;accepte les{" "}
+            <Link href="/conditions-generales" target="_blank" className="font-medium text-brand hover:underline">conditions générales</Link>{" "}
+            et la{" "}
+            <Link href="/confidentialite" target="_blank" className="font-medium text-brand hover:underline">politique de confidentialité</Link>.
+          </span>
+        </label>
+        {e.accept_terms?.[0] && (
+          <p id="accept_terms-error" className="text-sm text-destructive" role="alert">{e.accept_terms[0]}</p>
+        )}
+      </div>
       <SubmitButton size="lg" pendingLabel="Création du compte…">Créer mon compte</SubmitButton>
     </form>
   );

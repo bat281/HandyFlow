@@ -159,6 +159,8 @@ export const signupSchema = z
     email: z.string().trim().toLowerCase().pipe(z.email({ error: v.email })),
     password: z.string().min(8, v.passwordMin).max(72),
     password_confirm: z.string(),
+    // Unchecked checkboxes are absent from the form data.
+    accept_terms: z.literal("on", { error: v.acceptTerms }),
   })
   .refine((d) => d.password === d.password_confirm, { message: v.passwordMatch, path: ["password_confirm"] });
 

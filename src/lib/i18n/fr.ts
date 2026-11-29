@@ -42,6 +42,7 @@ export const fr = {
     phone: "Numéro de téléphone invalide",
     passwordMin: "Au moins 8 caractères",
     passwordMatch: "Les mots de passe ne correspondent pas",
+    acceptTerms: "Veuillez accepter les conditions générales et la politique de confidentialité",
     date: "Date invalide",
     number: "Nombre invalide",
     tooLong: "Texte trop long",
