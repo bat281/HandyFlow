@@ -20,8 +20,8 @@ export const COMPANY = {
   uid: "",
   vatNumber: "non assujetti à la TVA",
   representative: "Baptiste Levery, responsable",
-  email: "baptistelevery@gmail.com",
-  privacyEmail: "baptistelevery@gmail.com",
+  email: "contact.handyflow@gmail.com",
+  privacyEmail: "contact.handyflow@gmail.com",
   phone: "+41 79 925 57 09",
   /** For : siège de l'entreprise (district de Nyon). */
   jurisdiction: "Nyon",
