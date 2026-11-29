@@ -28,7 +28,7 @@ const PROCESSORS = [
   {
     name: "Groq Inc.",
     role: "Transcription de la dictée vocale et rédaction du rapport par IA",
-    location: "États-Unis",
+    location: "États-Unis (pas de conservation par défaut ; journaux d'incident 30 jours au maximum)",
   },
 ] as const;
 
@@ -64,7 +64,11 @@ export default function ConfidentialitePage() {
       <Section title="3. Données que nous traitons">
         <List>
           <li>Données de compte : prénom, nom, e-mail, mot de passe (stocké chiffré), téléphone.</li>
-          <li>Données d&apos;entreprise : raison sociale, adresse, numéros IDE et TVA, IBAN, logo.</li>
+          <li>
+            Données d&apos;entreprise : raison sociale, adresse, numéros IDE et TVA, IBAN ou QR-IBAN, logo. L&apos;IBAN sert
+            uniquement à générer les QR-factures et QR-codes d&apos;acompte ; les paiements de vos clients (e-banking,
+            TWINT) vont directement sur votre compte et ne transitent pas par HandyFlow.
+          </li>
           <li>Données d&apos;abonnement : formule, statut, historique de paiement. Les données de carte sont traitées par Stripe uniquement.</li>
           <li>
             Contenus saisis : clients, interventions, photos, devis, factures. Les enregistrements vocaux sont supprimés
@@ -83,9 +87,9 @@ export default function ConfidentialitePage() {
           <li>respecter nos obligations légales, notamment comptables.</li>
         </List>
         <p>
-          Nous ne vendons pas vos données et ne les utilisons pas pour de la publicité. Vos contenus ne servent pas à
-          entraîner des modèles d&apos;intelligence artificielle, ni par nous ni, selon leurs conditions, par nos
-          prestataires d&apos;IA. [À vérifier dans les conditions du prestataire retenu.]
+          Nous ne vendons pas vos données et ne les utilisons pas pour de la publicité. Nous n&apos;utilisons pas vos contenus pour
+          entraîner des modèles d&apos;intelligence artificielle. Notre prestataire d&apos;IA s&apos;engage par contrat à ne
+          traiter vos dictées que pour fournir le service et ne les conserve pas par défaut.
         </p>
       </Section>
 
@@ -112,19 +116,20 @@ export default function ConfidentialitePage() {
           </table>
         </div>
         <p>
-          Les États-Unis ne figurent pas tous sur la liste des pays offrant un niveau de protection adéquat. Les
-          transferts vers ces pays reposent sur le Swiss-U.S. Data Privacy Framework lorsque le prestataire y est
-          certifié, ou sur les clauses contractuelles types reconnues par le Préposé fédéral à la protection des données
-          et à la transparence (PFPDT). [À vérifier pour chaque prestataire.]
+          Les États-Unis ne figurent pas sur la liste des pays offrant un niveau de protection adéquat. Les
+          transferts vers ce pays reposent sur les clauses contractuelles types de la Commission européenne, adaptées au
+          droit suisse et reconnues par le Préposé fédéral à la protection des données et à la transparence (PFPDT), qui
+          font partie des contrats de traitement de ces prestataires, ou sur le Swiss-U.S. Data Privacy Framework
+          lorsque le prestataire y est certifié.
         </p>
       </Section>
 
       <Section title="6. Durée de conservation">
         <List>
-          <li>Données de compte et contenus : pendant toute la durée du contrat, puis [90] jours après sa fin pour vous permettre d&apos;exporter vos données.</li>
+          <li>Données de compte et contenus : pendant toute la durée du contrat, puis 90 jours après sa fin (pour vous permettre de reprendre un abonnement ou de demander une copie), avant suppression.</li>
           <li>Enregistrements vocaux : supprimés immédiatement après la transcription.</li>
           <li>Pièces comptables liées à votre abonnement : 10 ans (art. 958f CO).</li>
-          <li>Journaux techniques : [30] jours au maximum.</li>
+          <li>Journaux techniques : 30 jours au maximum.</li>
         </List>
       </Section>
 
