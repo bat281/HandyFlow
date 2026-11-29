@@ -3,9 +3,9 @@ import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
 // The Stripe webhook is called by Stripe (no session): it checks its own signature.
-// The legal pages must be readable before signing up.
+// The legal pages must be readable before signing up. The cron job checks its own secret.
 const PUBLIC_PATHS = [
-  "/connexion", "/inscription", "/mot-de-passe-oublie", "/auth", "/api/stripe/webhook",
+  "/connexion", "/inscription", "/mot-de-passe-oublie", "/auth", "/api/stripe/webhook", "/api/cron",
   "/conditions-generales", "/confidentialite", "/mentions-legales",
 ];
 
