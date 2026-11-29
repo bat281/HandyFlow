@@ -13,6 +13,7 @@ export const fr = {
     invoices: "Factures",
     documents: "Facturation",
     settings: "Paramètres",
+    subscription: "Abonnement",
     newIntervention: "Nouvelle intervention",
     logout: "Se déconnecter",
     profile: "Mon profil",

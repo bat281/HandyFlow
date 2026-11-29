@@ -1,7 +1,7 @@
 "use client";
 import { useRef } from "react";
 import Link from "next/link";
-import { LogOut, Settings, UserRound } from "lucide-react";
+import { CreditCard, LogOut, Settings, UserRound } from "lucide-react";
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuLabel, DropdownMenuSeparator, DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
@@ -29,6 +29,9 @@ export function UserMenu({ name, email, companyName }: { name: string; email: st
         </DropdownMenuItem>
         <DropdownMenuItem asChild>
           <Link href="/parametres"><Settings /> {t.nav.settings}</Link>
+        </DropdownMenuItem>
+        <DropdownMenuItem asChild>
+          <Link href="/abonnement"><CreditCard /> {t.nav.subscription}</Link>
         </DropdownMenuItem>
         <DropdownMenuSeparator />
         <DropdownMenuItem onSelect={() => logoutRef.current?.requestSubmit()}>

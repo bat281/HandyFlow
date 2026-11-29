@@ -2,7 +2,8 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { getSupabaseEnv } from "./env";
 
-const PUBLIC_PATHS = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth"];
+// The Stripe webhook is called by Stripe (no session): it checks its own signature.
+const PUBLIC_PATHS = ["/connexion", "/inscription", "/mot-de-passe-oublie", "/auth", "/api/stripe/webhook"];
 
 export async function updateSession(request: NextRequest) {
   let response = NextResponse.next({ request });

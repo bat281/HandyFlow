@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
+import { featureBlocked } from "@/lib/billing/entitlements";
 import { addDaysISO, todayISO } from "@/lib/format";
 import { documentSchema, fieldErrors, formToObject } from "@/lib/validation";
 import { computeTotals, parseAmount } from "./totals";
@@ -52,6 +53,8 @@ async function saveDocument(kind: DocumentKind, formData: FormData): Promise<Act
   const raw = formToObject(formData);
   const id = raw._id || null;
   if (id && !UUID.test(id)) return { message: "Identifiant invalide." };
+  const blocked = await featureBlocked("quotes_invoices");
+  if (blocked) return { message: blocked, values: raw };
   const { supabase, company } = await getSession();
 
   const items = parseItems(raw.items_json, company);
@@ -144,6 +147,8 @@ export async function deleteDocument(kind: DocumentKind, id: string): Promise<Ac
 
 /** Draft quote or invoice prefilled from an intervention: labour from the time spent, one line per material. */
 export async function createFromIntervention(kind: DocumentKind, interventionId: string): Promise<ActionState> {
+  const blocked = await featureBlocked("quotes_invoices");
+  if (blocked) return { message: blocked };
   if (!UUID.test(interventionId)) return { message: "Identifiant invalide." };
   const { supabase, company } = await getSession();
   const { data: i } = await supabase.from("interventions").select("*").eq("id", interventionId).maybeSingle<Intervention>();
@@ -192,6 +197,8 @@ export async function createFromIntervention(kind: DocumentKind, interventionId:
 
 /** Invoice from a quote (same lines). The quote is marked as accepted. */
 export async function convertQuoteToInvoice(quoteId: string): Promise<ActionState> {
+  const blocked = await featureBlocked("quotes_invoices");
+  if (blocked) return { message: blocked };
   if (!UUID.test(quoteId)) return { message: "Identifiant invalide." };
   const { supabase, company } = await getSession();
 

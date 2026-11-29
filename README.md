@@ -75,6 +75,25 @@ right after processing; the transcript is kept on the intervention (`voice_trans
   Requires the company IBAN and full address (Paramètres > Devis et factures).
 - Database: migration `20261129000000_quotes_invoices.sql` (VAT settings, numbering, locks, `save_document()` RPC). No new env vars.
 
+## Phase 4 — HandyFlow subscriptions (Stripe)
+
+Craftsmen pay a monthly plan to use HandyFlow. Plans and prices are data (`public.plans`: Starter 29, Pro 49, Business 79 CHF).
+
+- Trial: every company gets 14 days with all Pro features (signup trigger; existing companies get 14 days from the migration).
+  After that, everything except `/abonnement` and `/parametres` shows a paywall. Data is never deleted.
+- `/abonnement`: plan cards → Stripe Checkout (hosted page, CHF, French). Subscribing during the trial keeps the remaining
+  trial days. Already subscribed: plan change in place (prorated). "Carte, factures et résiliation" opens the Stripe customer portal
+  (its settings are created automatically on first use).
+- Stripe products/prices are created by the app on first checkout (`handyflow_<plan>` products, lookup key with the amount),
+  so nothing has to be configured by hand in Stripe. Changing a price in `plans` creates a new Stripe price.
+- Webhook `POST /api/stripe/webhook` (signature-checked, public route) re-reads the subscription from Stripe and writes
+  `public.subscriptions` with the service role. Events: `checkout.session.completed`, `customer.subscription.created|updated|deleted`,
+  `invoice.paid`, `invoice.payment_failed`. Returning from Checkout also syncs immediately.
+- Plan limits enforced on the server: quotes/invoices (`quotes_invoices`), voice reports (`voice_to_report`), customer count
+  (`customers_limit`). Gates live in the `(gated)` and `(gated)/(documents)` route-group layouts. Photos and seats are not enforced yet.
+- If the subscription row can't be read (database not migrated), the app fails open rather than locking craftsmen out.
+- Env vars (server-only): `STRIPE_SECRET_KEY`, `STRIPE_WEBHOOK_SECRET`, `SUPABASE_SERVICE_ROLE_KEY`. Database: migration `20261130000000_subscriptions.sql`.
+
 ## Structure
 
 ```

@@ -1,5 +1,5 @@
 "use client";
-import { deleteCustomer } from "@/app/(app)/clients/actions";
+import { deleteCustomer } from "@/app/(app)/(gated)/clients/actions";
 import { ConfirmDelete } from "@/components/confirm-delete";
 
 export function DeleteCustomerButton({ id, name }: { id: string; name: string }) {

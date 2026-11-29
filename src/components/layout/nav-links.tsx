@@ -1,7 +1,7 @@
 "use client";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { ClipboardList, FileText, LayoutDashboard, Plus, Receipt, Settings, Users } from "lucide-react";
+import { ClipboardList, CreditCard, FileText, LayoutDashboard, Plus, Receipt, Settings, Users } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { t } from "@/lib/i18n";
 
@@ -13,10 +13,11 @@ export const NAV: NavItem[] = [
   { href: "/devis", label: t.nav.quotes, icon: FileText },
   { href: "/factures", label: t.nav.invoices, icon: Receipt },
   { href: "/clients", label: t.nav.customers, icon: Users },
+  { href: "/abonnement", label: t.nav.subscription, icon: CreditCard },
   { href: "/parametres", label: t.nav.settings, icon: Settings },
 ];
 
-/** Mobile bar: settings live in the account menu; quotes and invoices share one tab. */
+/** Mobile bar: settings and subscription live in the account menu; quotes and invoices share one tab. */
 const BOTTOM: NavItem[] = [
   NAV[0],
   NAV[1],
