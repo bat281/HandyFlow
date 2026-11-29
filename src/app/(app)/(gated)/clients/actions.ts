@@ -2,6 +2,7 @@
 
 import { revalidatePath } from "next/cache";
 import { getSession } from "@/lib/session";
+import { getBilling } from "@/lib/billing/entitlements";
 import { customerSchema, fieldErrors, formToObject } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
 
@@ -18,6 +19,15 @@ export async function saveCustomer(_: ActionState, formData: FormData): Promise<
     const { error } = await supabase.from("customers").update(parsed.data).eq("id", customerId);
     if (error) return { message: "Impossible d'enregistrer le client.", values: raw };
   } else {
+    const billing = await getBilling();
+    if (!billing.hasAccess) return { message: "Votre essai gratuit est terminé. Choisissez un abonnement pour ajouter des clients.", values: raw };
+    const limit = billing.features.customers_limit;
+    if (limit) {
+      const { count } = await supabase.from("customers").select("id", { count: "exact", head: true }).eq("company_id", company.id);
+      if ((count ?? 0) >= limit) {
+        return { message: `Votre plan ${billing.plan?.name ?? ""} est limité à ${limit} clients. Passez au plan Pro pour en ajouter (menu Abonnement).`, values: raw };
+      }
+    }
     const { data, error } = await supabase
       .from("customers")
       .insert({ ...parsed.data, company_id: company.id, created_by: user.id })

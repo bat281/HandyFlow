@@ -1,7 +1,7 @@
 "use client";
 import { useActionState } from "react";
 import Link from "next/link";
-import { saveCustomer } from "@/app/(app)/clients/actions";
+import { saveCustomer } from "@/app/(app)/(gated)/clients/actions";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";

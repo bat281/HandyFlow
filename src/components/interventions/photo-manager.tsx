@@ -4,7 +4,7 @@ import { useRouter } from "next/navigation";
 import { Camera, ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { toast } from "sonner";
 import { createClient } from "@/lib/supabase/client";
-import { addInterventionPhotos, deleteInterventionPhoto, updatePhotoCaption } from "@/app/(app)/interventions/actions";
+import { addInterventionPhotos, deleteInterventionPhoto, updatePhotoCaption } from "@/app/(app)/(gated)/interventions/actions";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 

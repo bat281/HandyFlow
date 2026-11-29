@@ -2,7 +2,7 @@
 import { useTransition } from "react";
 import { CheckCircle2, Loader2, RotateCcw } from "lucide-react";
 import { toast } from "sonner";
-import { deleteIntervention, setInterventionStatus } from "@/app/(app)/interventions/actions";
+import { deleteIntervention, setInterventionStatus } from "@/app/(app)/(gated)/interventions/actions";
 import { Button } from "@/components/ui/button";
 import { ConfirmDelete } from "@/components/confirm-delete";
 import type { InterventionStatus } from "@/lib/types";

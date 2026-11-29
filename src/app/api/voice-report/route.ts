@@ -4,6 +4,7 @@ import { createClient } from "@/lib/supabase/server";
 import { transcribe, TranscriptionConfigError } from "@/lib/ai/transcribe";
 import { AiConfigError, generateReport } from "@/lib/ai/report";
 import { UserFacingError } from "@/lib/ai/errors";
+import { featureBlocked } from "@/lib/billing/entitlements";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -29,6 +30,12 @@ export async function POST(request: Request) {
   if (!parsed.success) return NextResponse.json({ error: "Requête invalide" }, { status: 400 });
   const { path, ...context } = parsed.data;
   const companyId = path.split("/")[0];
+
+  const blocked = await featureBlocked("voice_to_report");
+  if (blocked) {
+    await supabase.storage.from(AUDIO_BUCKET).remove([path]);
+    return NextResponse.json({ error: blocked }, { status: 403 });
+  }
 
   try {
     // Monthly cap per company, so a bug or abuse can't run up the AI bill.

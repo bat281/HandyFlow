@@ -2,7 +2,7 @@
 import { useActionState, useRef, useState } from "react";
 import Link from "next/link";
 import { UserPlus } from "lucide-react";
-import { saveIntervention } from "@/app/(app)/interventions/actions";
+import { saveIntervention } from "@/app/(app)/(gated)/interventions/actions";
 import { FormField } from "@/components/form-field";
 import { FormMessage } from "@/components/form-message";
 import { SubmitButton } from "@/components/submit-button";
