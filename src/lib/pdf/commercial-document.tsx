@@ -170,7 +170,7 @@ export function CommercialDocument({ kind, company, customer, doc, items, logo, 
             <Text style={s.para}>
               {doc.end_date ? `Payable jusqu'au ${formatDate(doc.end_date)}` : "Payable à réception"}
               {company.iban ? `, sur le compte IBAN ${company.iban} (${company.name}).` : "."}
-              {paymentReference ? " Merci d'utiliser le bulletin QR ci-dessous." : ""}
+              {paymentReference ? " Scannez le QR ci-dessous avec l'app TWINT ou votre app bancaire pour payer." : ""}
             </Text>
           </View>
         )}

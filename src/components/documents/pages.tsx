@@ -318,7 +318,7 @@ export async function DocumentDetailPage({ kind, id }: { kind: DocumentKind; id:
               <p className="text-xs text-muted-foreground">
                 {doc.status === "draft"
                   ? `Le PDF porte la mention « Brouillon » tant que le ${cfg.noun} n'est pas émis.`
-                  : kind === "invoice" && !qrProblem ? "Avec bulletin QR-facture pour le paiement." : `Émis le ${formatDateTime(doc.sent_at)}.`}
+                  : kind === "invoice" && !qrProblem ? "Avec QR-facture : votre client peut payer en la scannant avec TWINT ou son app bancaire." : `Émis le ${formatDateTime(doc.sent_at)}.`}
               </p>
             </CardContent>
           </Card>
