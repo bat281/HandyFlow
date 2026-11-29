@@ -36,6 +36,8 @@ export type CommercialDocumentData = {
   reserveQrBill: boolean;
   quoteNumber?: string | null;
   paymentReference?: string | null;
+  /** Deposit asked on a quote, paid with the QR-bill at the bottom of the last page. */
+  deposit?: { percent: number; amount: number } | null;
 };
 
 const s = StyleSheet.create({
@@ -78,7 +80,7 @@ const s = StyleSheet.create({
   pageNumber: { position: "absolute", bottom: 22, right: 40, width: 80, textAlign: "right", fontSize: 7.5, color: GREY },
 });
 
-export function CommercialDocument({ kind, company, customer, doc, items, logo, reserveQrBill, quoteNumber, paymentReference }: CommercialDocumentData) {
+export function CommercialDocument({ kind, company, customer, doc, items, logo, reserveQrBill, quoteNumber, paymentReference, deposit }: CommercialDocumentData) {
   const accent = company.document_accent_color || NAVY;
   const isQuote = kind === "quote";
   const vat = items.some((i) => Number(i.tax_rate) > 0) || Number(doc.tax_total) > 0;
@@ -170,7 +172,7 @@ export function CommercialDocument({ kind, company, customer, doc, items, logo, 
             <Text style={s.para}>
               {doc.end_date ? `Payable jusqu'au ${formatDate(doc.end_date)}` : "Payable à réception"}
               {company.iban ? `, sur le compte IBAN ${company.iban} (${company.name}).` : "."}
-              {paymentReference ? " Merci d'utiliser le bulletin QR ci-dessous." : ""}
+              {paymentReference ? " Scannez le QR ci-dessous avec l'app TWINT ou votre app bancaire pour payer." : ""}
             </Text>
           </View>
         )}
@@ -190,6 +192,12 @@ export function CommercialDocument({ kind, company, customer, doc, items, logo, 
         {isQuote && (
           <View wrap={false}>
             <Text style={[s.section, s.para]}>Bon pour accord : merci de nous retourner ce devis daté et signé.</Text>
+            {deposit && paymentReference && (
+              <Text style={s.para}>
+                Un acompte de {formatNumber(deposit.percent, 0)} %, soit {doc.currency} {formatNumber(deposit.amount)}, est demandé à la commande.
+                Scannez le QR ci-dessous avec l&apos;app TWINT ou votre app bancaire pour le régler.
+              </Text>
+            )}
             <View style={s.signatures}>
               <Text style={s.sigBox}>Lieu et date</Text>
               <Text style={s.sigBox}>Signature du client</Text>

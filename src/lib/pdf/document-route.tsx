@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 import { renderToBuffer } from "@react-pdf/renderer";
 import { createClient } from "@/lib/supabase/server";
 import { DOC } from "@/lib/documents/config";
-import { buildQrBillData, paymentReference, qrBillProblem } from "@/lib/documents/qr-reference";
+import { buildQrBillData, paymentReference, qrBillProblem, quoteDeposit } from "@/lib/documents/qr-reference";
+import { todayISO } from "@/lib/format";
 import { CommercialDocument } from "./commercial-document";
 import { loadLogo } from "./assets";
 import { appendQrBill } from "./qr-bill";
@@ -36,9 +37,14 @@ export async function documentPdfResponse(kind: DocumentKind, request: Request, 
   ]);
   if (!company) return NextResponse.json({ error: "Entreprise introuvable" }, { status: 404 });
 
-  // QR-bill only on issued invoices (never on a draft the customer could pay by mistake).
-  const withQr = kind === "invoice" && !!doc.number && ["sent", "overdue", "paid"].includes(doc.status) && Number(doc.total) > 0 && !qrBillProblem(company);
-  const reference = withQr && company.iban ? paymentReference(doc.number!, company.iban) : null;
+  // QR-bill only on issued invoices (never on a draft the customer could pay by mistake),
+  // and a deposit QR-bill on issued quotes when the company asks for a deposit.
+  const deposit = kind === "quote" ? quoteDeposit(company, doc, todayISO()) : null;
+  const withQr = deposit
+    ? true
+    : kind === "invoice" && !!doc.number && ["sent", "overdue", "paid"].includes(doc.status) && Number(doc.total) > 0 && !qrBillProblem(company);
+  const purpose = deposit ? "deposit" : "invoice";
+  const reference = withQr && company.iban ? paymentReference(doc.number!, company.iban, purpose) : null;
   const logo = await loadLogo(supabase, company.logo_path);
 
   const render = (withLogo: boolean, reserve: boolean) =>
@@ -53,6 +59,7 @@ export async function documentPdfResponse(kind: DocumentKind, request: Request, 
         reserveQrBill={reserve}
         quoteNumber={quote.data?.number ?? null}
         paymentReference={reference}
+        deposit={deposit}
       />,
     );
 
@@ -61,7 +68,7 @@ export async function documentPdfResponse(kind: DocumentKind, request: Request, 
     pdf = await render(true, withQr);
     if (withQr) {
       try {
-        pdf = await appendQrBill(pdf, buildQrBillData(company, doc.customers, { number: doc.number!, total: Number(doc.total), currency: doc.currency }));
+        pdf = await appendQrBill(pdf, buildQrBillData(company, doc.customers, { number: doc.number!, total: deposit ? deposit.amount : Number(doc.total), currency: doc.currency }, purpose));
       } catch (err) {
         // Invalid data for the QR-bill (rare: checked in the UI). Deliver the invoice without it.
         console.error("[pdf] QR-bill failed", { id }, err);
