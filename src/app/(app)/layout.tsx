@@ -9,6 +9,7 @@ import { Logo } from "@/components/logo";
 import { Button } from "@/components/ui/button";
 import { BottomNav, SidebarNav } from "@/components/layout/nav-links";
 import { UserMenu } from "@/components/layout/user-menu";
+import { LegalFooter } from "@/components/legal/legal-footer";
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const { user, profile, company } = await getSession();
@@ -32,7 +33,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
           <UserMenu name={name} email={user.email ?? ""} companyName={company.name} />
         </header>
         <BillingBanner trialDaysLeft={billing.trialDaysLeft} paymentIssue={billing.paymentIssue} />
-        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 pb-28 lg:px-8 lg:pb-12">{children}</main>
+        <main className="mx-auto w-full max-w-6xl flex-1 px-4 pt-6 lg:px-8">{children}</main>
+        <LegalFooter className="mx-auto w-full max-w-6xl px-4 pt-10 pb-28 lg:px-8 lg:pb-8" />
       </div>
       <BottomNav />
     </div>

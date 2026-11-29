@@ -4,6 +4,7 @@ import { headers } from "next/headers";
 import { createClient } from "@/lib/supabase/server";
 import { fieldErrors, formToObject, loginSchema, newPasswordSchema, resetRequestSchema, signupSchema } from "@/lib/validation";
 import type { ActionState } from "@/lib/types";
+import { TERMS_VERSION } from "@/lib/legal";
 
 async function siteUrl() {
   const env = process.env.NEXT_PUBLIC_SITE_URL;
@@ -45,7 +46,8 @@ export async function signup(_: ActionState, formData: FormData): Promise<Action
     email,
     password,
     options: {
-      data: { first_name, last_name, company_name },
+      // Proof of consent: which version of the terms was accepted, and when.
+      data: { first_name, last_name, company_name, terms_version: TERMS_VERSION, terms_accepted_at: new Date().toISOString() },
       emailRedirectTo: `${await siteUrl()}/auth/confirm?next=/tableau-de-bord`,
     },
   });
