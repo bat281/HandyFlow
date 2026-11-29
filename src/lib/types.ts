@@ -17,6 +17,8 @@ export type Company = {
   vat_registered: boolean;
   default_vat_rate: number;
   quote_validity_days: number;
+  /** Deposit asked on quotes (% of the total, 0 = none): printed as a QR-bill on issued quotes. */
+  quote_deposit_percent: number;
   document_accent_color: string;
   document_footer: string | null;
 };

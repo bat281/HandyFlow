@@ -79,6 +79,9 @@ export function CompanyForm({ company }: { company: Company }) {
         <FormField id="quote_validity_days" label="Validité des devis (jours)" error={e.quote_validity_days}>
           <Input id="quote_validity_days" name="quote_validity_days" type="number" min={1} max={365} defaultValue={val("quote_validity_days")} aria-invalid={!!e.quote_validity_days} />
         </FormField>
+        <FormField id="quote_deposit_percent" label="Acompte demandé sur les devis (%)" error={e.quote_deposit_percent} hint="Ajoute une QR-facture d'acompte aux devis émis, payable avec TWINT ou une app bancaire. 0 = pas d'acompte.">
+          <Input id="quote_deposit_percent" name="quote_deposit_percent" type="number" min={0} max={100} defaultValue={val("quote_deposit_percent")} aria-invalid={!!e.quote_deposit_percent} />
+        </FormField>
       </div>
       <div className="border-t pt-5"><h3 className="font-semibold">Apparence des documents</h3></div>
       <div className="grid gap-4 sm:grid-cols-[10rem_1fr]">

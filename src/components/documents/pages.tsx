@@ -6,7 +6,7 @@ import { getSession } from "@/lib/session";
 import { formatAddress, formatCHF, formatDate, formatDateTime, formatNumber, formatQuantity, fullName, todayISO } from "@/lib/format";
 import { computeTotals } from "@/lib/documents/totals";
 import { DOC, displayStatus, STATUS_LABELS } from "@/lib/documents/config";
-import { qrBillProblem } from "@/lib/documents/qr-reference";
+import { qrBillProblem, quoteDeposit } from "@/lib/documents/qr-reference";
 import { cn } from "@/lib/utils";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -234,7 +234,9 @@ export async function DocumentDetailPage({ kind, id }: { kind: DocumentKind; id:
       : Promise.resolve({ data: null }),
   ]);
 
-  const qrProblem = kind === "invoice" ? qrBillProblem(company) : null;
+  const wantsDeposit = kind === "quote" && Number(company.quote_deposit_percent ?? 0) > 0;
+  const qrProblem = kind === "invoice" || wantsDeposit ? qrBillProblem(company) : null;
+  const deposit = kind === "quote" ? quoteDeposit(company, { ...doc, total: Number(doc.total) }, today) : null;
   const heading = `${cfg.title} ${doc.number ?? "(brouillon)"}`;
 
   return (
@@ -259,11 +261,11 @@ export async function DocumentDetailPage({ kind, id }: { kind: DocumentKind; id:
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <div className="grid h-fit gap-6">
-          {qrProblem && doc.status !== "cancelled" && (
+          {qrProblem && !["cancelled", "rejected"].includes(doc.status) && (
             <div className="flex items-start gap-3 rounded-xl border border-warning/40 bg-warning/10 p-4 text-sm">
               <AlertTriangle className="mt-0.5 size-4 shrink-0" />
               <p>
-                Sans QR-facture pour l&apos;instant : {qrProblem}{" "}
+                {kind === "quote" ? "Sans QR-facture d'acompte" : "Sans QR-facture"} pour l&apos;instant : {qrProblem}{" "}
                 <Link href="/parametres#documents" className="font-medium underline">Compléter les paramètres</Link>
               </p>
             </div>
@@ -318,7 +320,11 @@ export async function DocumentDetailPage({ kind, id }: { kind: DocumentKind; id:
               <p className="text-xs text-muted-foreground">
                 {doc.status === "draft"
                   ? `Le PDF porte la mention « Brouillon » tant que le ${cfg.noun} n'est pas émis.`
-                  : kind === "invoice" && !qrProblem ? "Avec QR-facture : votre client peut payer en la scannant avec TWINT ou son app bancaire." : `Émis le ${formatDateTime(doc.sent_at)}.`}
+                  : kind === "invoice" && !qrProblem
+                    ? "Avec QR-facture : votre client peut payer en la scannant avec TWINT ou son app bancaire."
+                    : deposit
+                      ? `Avec QR-facture d'acompte de ${formatNumber(deposit.percent, 0)} % (${formatCHF(deposit.amount, doc.currency)}), payable avec TWINT ou une app bancaire.`
+                      : `Émis le ${formatDateTime(doc.sent_at)}.`}
               </p>
             </CardContent>
           </Card>

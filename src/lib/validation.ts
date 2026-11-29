@@ -109,6 +109,7 @@ export const companySchema = z.object({
     .transform((s) => (s === "" ? 8.1 : Number(s.replace(",", "."))))
     .refine((n) => !Number.isNaN(n) && n >= 0 && n < 100, "Taux entre 0 et 99.99"),
   quote_validity_days: z.coerce.number({ error: v.number }).int().min(1, "Au moins 1 jour").max(365),
+  quote_deposit_percent: z.coerce.number({ error: v.number }).int().min(0, "Entre 0 et 100").max(100, "Entre 0 et 100"),
   document_accent_color: z.string().regex(/^#[0-9a-fA-F]{6}$/, "Couleur hexadécimale attendue"),
   document_footer: optionalText(500),
 });
